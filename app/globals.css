@@ -1,0 +1,303 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/manrope/wght.css";
+
+/* ------------------------------------------------------------------ */
+/* Дизайн-токены. Акцентный цвет меняется в одном месте: --accent*     */
+/* ------------------------------------------------------------------ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b12;
+  --surface: #13131d;
+  --surface-2: #1c1c2a;
+  --line: #2a2a3c;
+  --fg: #f3f3f8;
+  --muted: #a3a3b8;
+
+  /* Акцент: фон кнопок (контраст с белым ≥ 5:1) и светлый вариант для текста на тёмном */
+  --accent: #6c47ff;
+  --accent-strong: #5a35eb;
+  --accent-text: #aa9cff;
+  --accent-fg: #ffffff;
+  --danger: #ff9a9a;
+
+  --player-h: 4.5rem;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6fb;
+  --surface: #ffffff;
+  --surface-2: #ececf6;
+  --line: #d8d8e6;
+  --fg: #12121a;
+  --muted: #565669;
+
+  --accent: #5b36e8;
+  --accent-strong: #4a27cc;
+  --accent-text: #4a27cc;
+  --accent-fg: #ffffff;
+  --danger: #b42318;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --player-h: 5.75rem;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-text: var(--accent-text);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.4s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* База                                                                */
+/* ------------------------------------------------------------------ */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* мягкое свечение сверху */
+  background-image: radial-gradient(60rem 28rem at 50% -8rem, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+/* Отступ контента под фиксированным плеером */
+html[data-player="on"] main {
+  padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom) + 1.5rem);
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+}
+
+.player-bar {
+  height: calc(var(--player-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.queue-panel {
+  bottom: calc(var(--player-h) + env(safe-area-inset-bottom) + 0.5rem);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: var(--accent-fg);
+  transition: top 0.2s;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Слайдер (прогресс и громкость)                                      */
+/* ------------------------------------------------------------------ */
+.range {
+  --track-h: 4px;
+  --track-bg: color-mix(in oklab, var(--fg) 20%, transparent);
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.range:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.range::-webkit-slider-runnable-track {
+  height: var(--track-h);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent-text) var(--fill), var(--track-bg) var(--fill));
+}
+.range::-moz-range-track {
+  height: var(--track-h);
+  border-radius: 999px;
+  background: var(--track-bg);
+}
+.range::-moz-range-progress {
+  height: var(--track-h);
+  border-radius: 999px;
+  background: var(--accent-text);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: calc((var(--track-h) - 12px) / 2);
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+.range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+.range:hover::-webkit-slider-thumb,
+.range:focus-visible::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb {
+  transform: scale(1);
+}
+.range:hover::-moz-range-thumb,
+.range:focus-visible::-moz-range-thumb,
+.range:active::-moz-range-thumb {
+  transform: scale(1);
+}
+.range:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.range-thin {
+  --track-h: 3px;
+  height: 14px;
+}
+.range-thin::-webkit-slider-thumb {
+  transform: scale(0.8);
+  background: var(--accent-text);
+}
+.range-thin::-moz-range-thumb {
+  transform: scale(0.8);
+  background: var(--accent-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Эквалайзер                                                          */
+/* ------------------------------------------------------------------ */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.eq span {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent-text);
+  transform-origin: bottom;
+  transform: scaleY(0.3);
+}
+.eq[data-playing="true"] span {
+  animation: eq-bounce 0.9s ease-in-out infinite;
+}
+.eq span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Поэтапное появление карточек */
+.stagger > * {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 240ms; }
+
+/* Контент-видимость для длинных списков */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
